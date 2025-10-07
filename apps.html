@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التطبيقات - تطبيقاتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #00d4ff;
+            --accent: #ff6b35;
+            --bg-light: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .display-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .particle-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .content-overlay {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .filter-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {transform: scale(0.8); opacity: 0;}
+            to {transform: scale(1); opacity: 1;}
+        }
+        
+        .rating-stars {
+            color: #ffc107;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 100;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        .ltr {
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold gradient-text display-font">تطبيقاتي</h1>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="index.html">الرئيسية</a>
+                        <a class="text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors bg-blue-50" href="apps.html">التطبيقات</a>
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="games.html">الألعاب</a>
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="#about">من نحن</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="search-container">
+                        <input class="bg-gray-100 border-0 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="بحث في التطبيقات..." type="text" id="searchInput">
+                        <div class="search-results hidden" id="searchResults"></div>
+                    </div>
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                        تسجيل الدخول
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 display-font">التطبيقات</h1>
+            <p class="text-xl text-blue-100 max-w-2xl mx-auto">
+                اكتشف مجموعة متنوعة من التطبيقات المميزة التي تناسب احتياجاتك اليومية
+            </p>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="py-8 bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-center gap-4">
+                <button class="filter-btn active px-6 py-3 rounded-full font-semibold bg-blue-50" data-filter="all">كل التطبيقات</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="productivity">الإنتاجية</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="education">التعليم</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="creative">الإبداع</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="premium">المميزة</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="free">المجانية</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Apps Grid -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="product-grid" id="appsGrid">
+                <!-- Apps will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="relative">
+                <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl z-10" onclick="closeModal()">&times;</button>
+                <div class="p-8">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <div class="splide" id="productCarousel">
+                                <div class="splide__track">
+                                    <ul class="splide__list" id="modalCarouselList">
+                                        <!-- Carousel items will be dynamically added -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-4 gradient-text display-font" id="modalTitle"></h2>
+                            <div class="flex items-center mb-4">
+                                <div class="rating-stars text-xl mr-2" id="modalRating"></div>
+                                <span class="text-gray-600" id="modalRatingCount"></span>
+                            </div>
+                            <p class="text-gray-700 mb-6 leading-relaxed" id="modalDescription"></p>
+                            <div class="mb-6">
+                                <h3 class="font-semibold mb-2">المميزات:</h3>
+                                <ul class="list-disc list-inside text-gray-600 space-y-1" id="modalFeatures">
+                                    <!-- Features will be dynamically added -->
+                                </ul>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-3xl font-bold text-green-600" id="modalPrice"></span>
+                                <button class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transform hover:scale-105 transition-all duration-300" id="modalButton">
+                                    تحميل الآن
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold mb-4 gradient-text display-font">تطبيقاتي</h3>
+                <p class="text-gray-400 mb-6">قالب بلوجر احترافي لتطبيقات والعاب</p>
+                <p class="text-gray-500 text-sm">
+                    &copy; 2024 قالب تطبيقاتي. جميع الحقوق محفوظة.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Apps-specific data and functionality
+        const appsData = [
+            {
+                id: 1,
+                name: "تطبيق المهام الذكي",
+                nameEn: "Smart Tasks",
+                category: "apps",
+                type: "productivity",
+                price: "مجاني",
+                rating: 4.8,
+                ratingCount: 1250,
+                description: "تطبيق متقدم لإدارة المهام اليومية مع مميزات ذكية لتنظيم وقتك وتحسين إنتاجيتك بشكل كبير.",
+                features: [
+                    "تزامن مع السحابة",
+                    "تذكيرات ذكية",
+                    "تصميم عصري",
+                    "دعم اللغة العربية",
+                    "تصنيف المهام",
+                    "إحصائيات الأداء"
+                ],
+                images: ["📱", "⚡", "🎯", "✨"],
+                downloadUrl: "#",
+                featured: true
+            },
+            {
+                id: 3,
+                name: "محلل البيانات",
+                nameEn: "Data Analyzer",
+                category: "apps",
+                type: "productivity",
+                price: "$4.99",
+                rating: 4.9,
+                ratingCount: 567,
+                description: "أداة احترافية لتحليل البيانات وإنشاء التقارير التفصيلية مع رسوم بيانية متقدمة.",
+                features: [
+                    "تحليل إحصائي متقدم",
+                    "تصدير التقارير",
+                    "تكامل مع Excel",
+                    "أمان بيانات عالي"
+                ],
+                images: ["📊", "📈", "🔍", "📋"],
+                downloadUrl: "#",
+                featured: false
+            },
+            {
+                id: 4,
+                name: "تطبيق التعلم",
+                nameEn: "Learning Hub",
+                category: "apps",
+                type: "education",
+                price: "مجاني",
+                rating: 4.6,
+                ratingCount: 2340,
+                description: "منصة تعليمية شاملة مع دورات تدريبية في مختلف المجالات التقنية والعلمية.",
+                features: [
+                    "1000+ دورة تدريبية",
+                    "شهادات معتمدة",
+                    "تعلم ذكي",
+                    "مجتمع طلابي"
+                ],
+                images: ["📚", "🎓", "💡", "🌟"],
+                downloadUrl: "#",
+                featured: false
+            },
+            {
+                id: 6,
+                name: "محرر الصور",
+                nameEn: "Photo Editor Pro",
+                category: "apps",
+                type: "creative",
+                price: "$3.99",
+                rating: 4.7,
+                ratingCount: 1823,
+                description: "أداة احترافية لتحرير الصور مع فلاتر متقدمة وتأثيرات إبداعية.",
+                features: [
+                    "فلاتر احترافية",
+                    "أدوات تعديل متقدمة",
+                    "مشاركة سهلة",
+                    "جودة عالية"
+                ],
+                images: ["📸", "🎨", "✨", "🖼️"],
+                downloadUrl: "#",
+                featured: false
+            },
+            {
+                id: 7,
+                name: "مدير الملفات",
+                nameEn: "File Manager",
+                category: "apps",
+                type: "productivity",
+                price: "مجاني",
+                rating: 4.4,
+                ratingCount: 987,
+                description: "مدير ملفات ذكي يساعدك على تنظيم وتخزين ملفاتك بكفاءة عالية.",
+                features: [
+                    "تنظيم ذكي",
+                    "نسخ احتياطي تلقائي",
+                    "مشاركة سهلة",
+                    "أمان متقدم"
+                ],
+                images: ["📁", "☁️", "🔒", "⚡"],
+                downloadUrl: "#",
+                featured: false
+            },
+            {
+                id: 8,
+                name: "مفكرة الملاحظات",
+                nameEn: "Smart Notes",
+                category: "apps",
+                type: "productivity",
+                price: "$2.99",
+                rating: 4.5,
+                ratingCount: 1456,
+                description: "مفكرة رقمية ذكية مع مميزات متقدمة لتسجيل وتنظيم الملاحظات.",
+                features: [
+                    "تدوين سريع",
+                    "تنظيم بالوسوم",
+                    "بحث ذكي",
+                    "مزامنة السحابة"
+                ],
+                images: ["📝", "📋", "🔍", "💾"],
+                downloadUrl: "#",
+                featured: false
+            }
+        ];
+
+        // Initialize apps page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAppsGrid();
+            initializeAppsFilters();
+            initializeAppsSearch();
+        });
+
+        function initializeAppsGrid() {
+            renderApps(appsData);
+        }
+
+        function renderApps(appsToRender) {
+            const grid = document.getElementById('appsGrid');
+            grid.innerHTML = '';
+            
+            appsToRender.forEach(app => {
+                const appCard = createAppCard(app);
+                grid.appendChild(appCard);
+            });
+            
+            // Animate cards
+            anime({
+                targets: '.app-card',
+                translateY: [50, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 800,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        function createAppCard(app) {
+            const card = document.createElement('div');
+            card.className = 'app-card bg-white rounded-2xl shadow-lg overflow-hidden card-hover cursor-pointer';
+            card.dataset.appId = app.id;
+            
+            card.innerHTML = `
+                <div class='relative h-48 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center'>
+                    <span class='text-6xl'>${app.images[0]}</span>
+                    ${app.featured ? '<div class="absolute top-4 right-4 bg-yellow-400 text-gray-900 px-3 py-1 rounded-full text-sm font-semibold">مميز</div>' : ''}
+                    ${app.price === 'مجاني' ? '<div class="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">مجاني</div>' : ''}
+                </div>
+                <div class='p-6'>
+                    <h3 class='text-xl font-bold mb-2 text-gray-900'>${app.name}</h3>
+                    <p class='text-gray-600 mb-4 text-sm'>${app.description.substring(0, 100)}...</p>
+                    <div class='flex items-center justify-between mb-4'>
+                        <div class='rating-stars'>${generateStars(app.rating)}</div>
+                        <span class='text-gray-500 text-sm'>(${app.ratingCount})</span>
+                    </div>
+                    <div class='flex items-center justify-between'>
+                        <span class='text-2xl font-bold text-green-600'>${app.price}</span>
+                        <button class='bg-blue-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-blue-700 transition-colors' onclick='event.stopPropagation(); openModal(${app.id})'>
+                            عرض التفاصيل
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            card.addEventListener('click', () => openModal(app.id));
+            
+            return card;
+        }
+
+        function initializeAppsFilters() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Update active button
+                    filterButtons.forEach(btn => {
+                        btn.classList.remove('active', 'bg-blue-50');
+                        btn.classList.add('bg-gray-100');
+                    });
+                    button.classList.add('active', 'bg-blue-50');
+                    button.classList.remove('bg-gray-100');
+                    
+                    // Filter apps
+                    const filter = button.dataset.filter;
+                    let filteredApps;
+                    
+                    if (filter === 'all') {
+                        filteredApps = appsData;
+                    } else if (filter === 'premium') {
+                        filteredApps = appsData.filter(app => app.price !== 'مجاني');
+                    } else if (filter === 'free') {
+                        filteredApps = appsData.filter(app => app.price === 'مجاني');
+                    } else {
+                        filteredApps = appsData.filter(app => app.type === filter);
+                    }
+                    
+                    renderApps(filteredApps);
+                });
+            });
+        }
+
+        function initializeAppsSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchResults = document.getElementById('searchResults');
+            
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                
+                if (query.length === 0) {
+                    searchResults.classList.add('hidden');
+                    renderApps(appsData);
+                    return;
+                }
+                
+                const results = appsData.filter(app => 
+                    app.name.toLowerCase().includes(query) ||
+                    app.nameEn.toLowerCase().includes(query) ||
+                    app.description.toLowerCase().includes(query)
+                );
+                
+                displayAppsSearchResults(results);
+                renderApps(results);
+            });
+            
+            // Hide search results when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-container')) {
+                    searchResults.classList.add('hidden');
+                }
+            });
+        }
+
+        function displayAppsSearchResults(results) {
+            const searchResults = document.getElementById('searchResults');
+            
+            if (results.length === 0) {
+                searchResults.innerHTML = '<div class="p-4 text-gray-500 text-center">لا توجد نتائج</div>';
+            } else {
+                searchResults.innerHTML = results.map(app => `
+                    <div class='p-3 hover:bg-gray-100 cursor-pointer border-b last:border-b-0' onclick='openModal(${app.id})'>
+                        <div class='flex items-center'>
+                            <span class='text-2xl mr-3'>${app.images[0]}</span>
+                            <div>
+                                <div class='font-semibold'>${app.name}</div>
+                                <div class='text-sm text-gray-600'>${app.type}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            searchResults.classList.remove('hidden');
+        }
+
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            let stars = '★'.repeat(fullStars);
+            if (hasHalfStar) stars += '☆';
+            stars += '☆'.repeat(5 - Math.ceil(rating));
+            return stars;
+        }
+
+        function openModal(appId) {
+            const app = appsData.find(a => a.id === appId);
+            if (!app) return;
+            
+            // Update modal content
+            document.getElementById('modalTitle').textContent = app.name;
+            document.getElementById('modalRating').textContent = generateStars(app.rating);
+            document.getElementById('modalRatingCount').textContent = `(${app.ratingCount} تقييم)`;
+            document.getElementById('modalDescription').textContent = app.description;
+            document.getElementById('modalPrice').textContent = app.price;
+            document.getElementById('modalButton').onclick = () => window.location.href = app.downloadUrl;
+            
+            // Update features
+            const featuresList = document.getElementById('modalFeatures');
+            featuresList.innerHTML = app.features.map(feature => `<li>${feature}</li>`).join('');
+            
+            // Update carousel
+            const carouselList = document.getElementById('modalCarouselList');
+            carouselList.innerHTML = app.images.map(image => `
+                <li class='splide__slide'>
+                    <div class='bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl h-64 flex items-center justify-center'>
+                        <span class='text-8xl'>${image}</span>
+                    </div>
+                </li>
+            `).join('');
+            
+            // Initialize carousel
+            if (window.modalCarousel) {
+                window.modalCarousel.destroy();
+            }
+            window.modalCarousel = new Splide('#productCarousel', {
+                type: 'loop',
+                perPage: 1,
+                autoplay: true,
+                interval: 3000
+            }).mount();
+            
+            // Show modal
+            document.getElementById('productModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            // Animate modal
+            anime({
+                targets: '.modal-content',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('productModal');
+            
+            anime({
+                targets: '.modal-content',
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInExpo',
+                complete: () => {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+
+        // Initialize modal functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('productModal');
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

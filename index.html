@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيقاتي - قالب بلوجر احترافي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #00d4ff;
+            --accent: #ff6b35;
+            --bg-light: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .display-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .particle-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .content-overlay {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .filter-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {transform: scale(0.8); opacity: 0;}
+            to {transform: scale(1); opacity: 1;}
+        }
+        
+        .rating-stars {
+            color: #ffc107;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 100;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        .ltr {
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold gradient-text display-font">تطبيقاتي</h1>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="#home">الرئيسية</a>
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="apps.html">التطبيقات</a>
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="games.html">الألعاب</a>
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="#about">من نحن</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="search-container">
+                        <input class="bg-gray-100 border-0 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="بحث..." type="text" id="searchInput">
+                        <div class="search-results hidden" id="searchResults"></div>
+                    </div>
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                        تسجيل الدخول
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg text-white py-20" id="home">
+        <div class="particle-bg" id="particleCanvas"></div>
+        <div class="content-overlay max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 display-font">
+                <span class="gradient-text">تطبيقات وألعاب</span>
+                <br>
+                <span class="arabic-text">مميزة لك</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 text-gray-300 max-w-3xl mx-auto arabic-text">
+                اكتشف أفضل التطبيقات والألعاب الم carefully selected for you. نوفر لك تجربة مميزة مع أفضل المحتوى الرقمي
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-full text-lg font-semibold hover:shadow-lg transform hover:scale-105 transition-all duration-300" onclick="window.location.href='apps.html'">
+                    تصفح التطبيقات
+                </button>
+                <button class="border-2 border-white text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-white hover:text-gray-900 transition-all duration-300" onclick="window.location.href='games.html'">
+                    اكتشف الألعاب
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12 gradient-text display-font">
+                مميزات القالب
+            </h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-blue-500 rounded-full flex items-center justify-center">
+                        <span class="text-2xl text-white">🎨</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">تصميم عصري</h3>
+                    <p class="text-gray-600">تصميم حديث يتوافق مع أحدث اتجاهات التصميم ويدعم اللغة العربية بشكل كامل</p>
+                </div>
+                
+                <div class="text-center p-6 bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-green-500 rounded-full flex items-center justify-center">
+                        <span class="text-2xl text-white">📱</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">تصميم متجاوب</h3>
+                    <p class="text-gray-600">يعمل بشكل مثالي على جميع الأجهزة من الهواتف الذكية إلى أجهزة الكمبيوتر المكتبية</p>
+                </div>
+                
+                <div class="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-purple-500 rounded-full flex items-center justify-center">
+                        <span class="text-2xl text-white">⚡</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">أداء سريع</h3>
+                    <p class="text-gray-600">مُحسّن للأداء العالي مع تحميل سريع وتأثيرات بصرية مذهلة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Template Features -->
+    <section class="py-16 bg-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12 gradient-text display-font">
+                ما يقدمه هذا القالب
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">قالب بلوجر احترافي لتطبيقات والعاب</h3>
+                    <ul class="space-y-4 text-lg">
+                        <li class="flex items-center">
+                            <span class="text-green-500 ml-3">✓</span>
+                            تصميم حديث يدعم اللغة العربية
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-green-500 ml-3">✓</span>
+                            نظام بحث متقدم مع تصفية النتائج
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-green-500 ml-3">✓</span>
+                            عرض المنتجات في شبكة متجاوبة
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-green-500 ml-3">✓</span>
+                            نافذة منبثقة لتفاصيل المنتجات
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-green-500 ml-3">✓</span>
+                            تأثيرات بصرية وحركية مذهلة
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-green-500 ml-3">✓</span>
+                            إحصائيات تفاعلية ورسوم بيانية
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-green-500 ml-3">✓</span>
+                            متوافق مع جميع الأجهزة
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <div class="text-center mb-6">
+                        <div class="w-24 h-24 mx-auto bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl flex items-center justify-center mb-4">
+                            <span class="text-4xl text-white">📱</span>
+                        </div>
+                        <h4 class="text-xl font-bold">تجربة مستخدم استثنائية</h4>
+                    </div>
+                    <p class="text-gray-600 text-center mb-6">
+                        هذا القالب مصمم خصيصاً لعرض التطبيقات والألعاب بأفضل طريقة ممكنة، مع واجهة سهلة الاستخدام وتجربة مستخدم ممتازة.
+                    </p>
+                    <div class="flex gap-4">
+                        <button class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors" onclick="window.location.href='apps.html'">
+                            عرض التطبيقات
+                        </button>
+                        <button class="flex-1 border-2 border-blue-600 text-blue-600 py-3 rounded-lg font-semibold hover:bg-blue-600 hover:text-white transition-colors" onclick="window.location.href='games.html'">
+                            عرض الألعاب
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold mb-4 gradient-text display-font">تطبيقاتي</h3>
+                <p class="text-gray-400 mb-6">قالب بلوجر احترافي لتطبيقات والعاب</p>
+                <p class="text-gray-500 text-sm">
+                    &copy; 2024 قالب تطبيقاتي. جميع الحقوق محفوظة.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Initialize simple animations for demo page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simple particle background
+            new p5(function(p) {
+                let particles = [];
+                
+                p.setup = function() {
+                    let canvas = p.createCanvas(p.windowWidth, 600);
+                    canvas.parent('particleCanvas');
+                    canvas.style('position', 'absolute');
+                    canvas.style('top', '0');
+                    canvas.style('left', '0');
+                    canvas.style('z-index', '1');
+                    
+                    for (let i = 0; i < 30; i++) {
+                        particles.push({
+                            x: p.random(p.width),
+                            y: p.random(p.height),
+                            size: p.random(2, 6),
+                            speedX: p.random(-0.5, 0.5),
+                            speedY: p.random(-0.5, 0.5),
+                            opacity: p.random(0.3, 0.8)
+                        });
+                    }
+                };
+                
+                p.draw = function() {
+                    p.clear();
+                    
+                    particles.forEach(particle => {
+                        particle.x += particle.speedX;
+                        particle.y += particle.speedY;
+                        
+                        if (particle.x < 0) particle.x = p.width;
+                        if (particle.x > p.width) particle.x = 0;
+                        if (particle.y < 0) particle.y = p.height;
+                        if (particle.y > p.height) particle.y = 0;
+                        
+                        p.fill(0, 212, 255, particle.opacity * 255);
+                        p.noStroke();
+                        p.circle(particle.x, particle.y, particle.size);
+                    });
+                };
+                
+                p.windowResized = function() {
+                    p.resizeCanvas(p.windowWidth, 600);
+                };
+            });
+        });
+    </script>
+</body>
+</html>

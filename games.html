@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الألعاب - تطبيقاتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #00d4ff;
+            --accent: #ff6b35;
+            --bg-light: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .display-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .particle-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .content-overlay {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .filter-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {transform: scale(0.8); opacity: 0;}
+            to {transform: scale(1); opacity: 1;}
+        }
+        
+        .rating-stars {
+            color: #ffc107;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 100;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        .ltr {
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold gradient-text display-font">تطبيقاتي</h1>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="index.html">الرئيسية</a>
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="apps.html">التطبيقات</a>
+                        <a class="text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors bg-blue-50" href="games.html">الألعاب</a>
+                        <a class="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors" href="#about">من نحن</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="search-container">
+                        <input class="bg-gray-100 border-0 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="بحث في الألعاب..." type="text" id="searchInput">
+                        <div class="search-results hidden" id="searchResults"></div>
+                    </div>
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                        تسجيل الدخول
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="bg-gradient-to-r from-purple-600 to-pink-600 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 display-font">الألعاب</h1>
+            <p class="text-xl text-purple-100 max-w-2xl mx-auto">
+                استمتع بمجموعة متنوعة من الألعاب المثيرة والممتعة التي تناسب جميع الأذواق
+            </p>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="py-8 bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-center gap-4">
+                <button class="filter-btn active px-6 py-3 rounded-full font-semibold bg-purple-50" data-filter="all">كل الألعاب</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="adventure">مغامرات</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="puzzle">ألغاز</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="action">حركة</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="premium">مدفوعة</button>
+                <button class="filter-btn px-6 py-3 rounded-full font-semibold bg-gray-100" data-filter="free">مجانية</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Games Grid -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="product-grid" id="gamesGrid">
+                <!-- Games will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="relative">
+                <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl z-10" onclick="closeModal()">&times;</button>
+                <div class="p-8">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <div class="splide" id="productCarousel">
+                                <div class="splide__track">
+                                    <ul class="splide__list" id="modalCarouselList">
+                                        <!-- Carousel items will be dynamically added -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-4 gradient-text display-font" id="modalTitle"></h2>
+                            <div class="flex items-center mb-4">
+                                <div class="rating-stars text-xl mr-2" id="modalRating"></div>
+                                <span class="text-gray-600" id="modalRatingCount"></span>
+                            </div>
+                            <p class="text-gray-700 mb-6 leading-relaxed" id="modalDescription"></p>
+                            <div class="mb-6">
+                                <h3 class="font-semibold mb-2">المميزات:</h3>
+                                <ul class="list-disc list-inside text-gray-600 space-y-1" id="modalFeatures">
+                                    <!-- Features will be dynamically added -->
+                                </ul>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-3xl font-bold text-green-600" id="modalPrice"></span>
+                                <button class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transform hover:scale-105 transition-all duration-300" id="modalButton">
+                                    لعب الآن
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold mb-4 gradient-text display-font">تطبيقاتي</h3>
+                <p class="text-gray-400 mb-6">قالب بلوجر احترافي لتطبيقات والعاب</p>
+                <p class="text-gray-500 text-sm">
+                    &copy; 2024 قالب تطبيقاتي. جميع الحقوق محفوظة.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Games-specific data and functionality
+        const gamesData = [
+            {
+                id: 2,
+                name: "لعبة المغامرات",
+                nameEn: "Adventure Quest",
+                category: "games",
+                type: "adventure",
+                price: "$2.99",
+                rating: 4.5,
+                ratingCount: 890,
+                description: "انطلق في رحلة مثيرة مليئة بالتحديات والألغاز. اكتشف عوالم جديدة واجمع الكنوز.",
+                features: [
+                    "رسومات عالية الجودة",
+                    "50+ مستوى مثير",
+                    "شخصيات متنوعة",
+                    "تحديات يومية"
+                ],
+                images: ["🎮", "⚔️", "🏰", "💎"],
+                downloadUrl: "#",
+                featured: true
+            },
+            {
+                id: 5,
+                name: "لعبة الألغاز",
+                nameEn: "Puzzle Master",
+                category: "games",
+                type: "puzzle",
+                price: "$1.99",
+                rating: 4.3,
+                ratingCount: 756,
+                description: "تحديات ذهنية ممتعة مع آلاف الألغاز المختلفة التي تناسب جميع المستويات.",
+                features: [
+                    "5000+ لغز",
+                    "مستويات صعوبة متنوعة",
+                    "تلميحات ذكية",
+                    "وضع لعب غير متصل"
+                ],
+                images: ["🧩", "🎯", "🧠", "⚡"],
+                downloadUrl: "#",
+                featured: false
+            },
+            {
+                id: 9,
+                name: "لعبة الحرب الاستراتيجية",
+                nameEn: "Strategy War",
+                category: "games",
+                type: "action",
+                price: "$4.99",
+                rating: 4.7,
+                ratingCount: 1234,
+                description: "بناء الإمبراطورية الخاصة بك وتوسيع أراضيك من خلال الاستراتيجيات الذكية.",
+                features: [
+                    "بناء المدن",
+                    "جيوش متنوعة",
+                    "تحالفات لاعبين",
+                    "معارك حية"
+                ],
+                images: ["⚔️", "🏰", "🛡️", "👑"],
+                downloadUrl: "#",
+                featured: false
+            },
+            {
+                id: 10,
+                name: "لعبة سباق السيارات",
+                nameEn: "Racing Thunder",
+                category: "games",
+                type: "action",
+                price: "$3.99",
+                rating: 4.6,
+                ratingCount: 987,
+                description: "سباقات مثيرة مع سيارات فائقة السرعة ومسارات مذهلة حول العالم.",
+                features: [
+                    "20+ سيارة فاخرة",
+                    "15 مسار مختلف",
+                    "وضع متعدد اللاعبين",
+                    "تخصيص السيارات"
+                ],
+                images: ["🏎️", "🏁", "💨", "🔧"],
+                downloadUrl: "#",
+                featured: false
+            },
+            {
+                id: 11,
+                name: "لعبة كرة القدم",
+                nameEn: "Football Champion",
+                category: "games",
+                type: "action",
+                price: "مجاني",
+                rating: 4.4,
+                ratingCount: 2341,
+                description: "كرة قدم واقعية مع فرق حقيقية ودوريات عالمية مشهورة.",
+                features: [
+                    "فرق حقيقية",
+                    "دوريات عالمية",
+                    "وضع الإدارة",
+                    "تحديات يومية"
+                ],
+                images: ["⚽", "🏆", "🥅", "👕"],
+                downloadUrl: "#",
+                featured: false
+            },
+            {
+                id: 12,
+                name: "لعبة الطبخ",
+                nameEn: "Cooking Master",
+                category: "games",
+                type: "puzzle",
+                price: "مجاني",
+                rating: 4.2,
+                ratingCount: 1567,
+                description: "تعلم فنون الطبخ وإدارة المطاعم في هذه اللعبة الممتعة والتعليمية.",
+                features: [
+                    "100+ وصفة",
+                    "إدارة المطعم",
+                    "تحديات الطبخ",
+                    "تطوير المهارات"
+                ],
+                images: ["🍳", "👨‍🍳", "🍕", "🏪"],
+                downloadUrl: "#",
+                featured: false
+            }
+        ];
+
+        // Initialize games page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGamesGrid();
+            initializeGamesFilters();
+            initializeGamesSearch();
+        });
+
+        function initializeGamesGrid() {
+            renderGames(gamesData);
+        }
+
+        function renderGames(gamesToRender) {
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = '';
+            
+            gamesToRender.forEach(game => {
+                const gameCard = createGameCard(game);
+                grid.appendChild(gameCard);
+            });
+            
+            // Animate cards
+            anime({
+                targets: '.game-card',
+                translateY: [50, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 800,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        function createGameCard(game) {
+            const card = document.createElement('div');
+            card.className = 'game-card bg-white rounded-2xl shadow-lg overflow-hidden card-hover cursor-pointer';
+            card.dataset.gameId = game.id;
+            
+            card.innerHTML = `
+                <div class='relative h-48 bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center'>
+                    <span class='text-6xl'>${game.images[0]}</span>
+                    ${game.featured ? '<div class="absolute top-4 right-4 bg-yellow-400 text-gray-900 px-3 py-1 rounded-full text-sm font-semibold">مميز</div>' : ''}
+                    ${game.price === 'مجاني' ? '<div class="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">مجاني</div>' : ''}
+                </div>
+                <div class='p-6'>
+                    <h3 class='text-xl font-bold mb-2 text-gray-900'>${game.name}</h3>
+                    <p class='text-gray-600 mb-4 text-sm'>${game.description.substring(0, 100)}...</p>
+                    <div class='flex items-center justify-between mb-4'>
+                        <div class='rating-stars'>${generateStars(game.rating)}</div>
+                        <span class='text-gray-500 text-sm'>(${game.ratingCount})</span>
+                    </div>
+                    <div class='flex items-center justify-between'>
+                        <span class='text-2xl font-bold text-green-600'>${game.price}</span>
+                        <button class='bg-purple-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-purple-700 transition-colors' onclick='event.stopPropagation(); openModal(${game.id})'>
+                            عرض التفاصيل
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            card.addEventListener('click', () => openModal(game.id));
+            
+            return card;
+        }
+
+        function initializeGamesFilters() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Update active button
+                    filterButtons.forEach(btn => {
+                        btn.classList.remove('active', 'bg-purple-50');
+                        btn.classList.add('bg-gray-100');
+                    });
+                    button.classList.add('active', 'bg-purple-50');
+                    button.classList.remove('bg-gray-100');
+                    
+                    // Filter games
+                    const filter = button.dataset.filter;
+                    let filteredGames;
+                    
+                    if (filter === 'all') {
+                        filteredGames = gamesData;
+                    } else if (filter === 'premium') {
+                        filteredGames = gamesData.filter(game => game.price !== 'مجاني');
+                    } else if (filter === 'free') {
+                        filteredGames = gamesData.filter(game => game.price === 'مجاني');
+                    } else {
+                        filteredGames = gamesData.filter(game => game.type === filter);
+                    }
+                    
+                    renderGames(filteredGames);
+                });
+            });
+        }
+
+        function initializeGamesSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchResults = document.getElementById('searchResults');
+            
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                
+                if (query.length === 0) {
+                    searchResults.classList.add('hidden');
+                    renderGames(gamesData);
+                    return;
+                }
+                
+                const results = gamesData.filter(game => 
+                    game.name.toLowerCase().includes(query) ||
+                    game.nameEn.toLowerCase().includes(query) ||
+                    game.description.toLowerCase().includes(query)
+                );
+                
+                displayGamesSearchResults(results);
+                renderGames(results);
+            });
+            
+            // Hide search results when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-container')) {
+                    searchResults.classList.add('hidden');
+                }
+            });
+        }
+
+        function displayGamesSearchResults(results) {
+            const searchResults = document.getElementById('searchResults');
+            
+            if (results.length === 0) {
+                searchResults.innerHTML = '<div class="p-4 text-gray-500 text-center">لا توجد نتائج</div>';
+            } else {
+                searchResults.innerHTML = results.map(game => `
+                    <div class='p-3 hover:bg-gray-100 cursor-pointer border-b last:border-b-0' onclick='openModal(${game.id})'>
+                        <div class='flex items-center'>
+                            <span class='text-2xl mr-3'>${game.images[0]}</span>
+                            <div>
+                                <div class='font-semibold'>${game.name}</div>
+                                <div class='text-sm text-gray-600'>${game.type}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            searchResults.classList.remove('hidden');
+        }
+
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            let stars = '★'.repeat(fullStars);
+            if (hasHalfStar) stars += '☆';
+            stars += '☆'.repeat(5 - Math.ceil(rating));
+            return stars;
+        }
+
+        function openModal(gameId) {
+            const game = gamesData.find(g => g.id === gameId);
+            if (!game) return;
+            
+            // Update modal content
+            document.getElementById('modalTitle').textContent = game.name;
+            document.getElementById('modalRating').textContent = generateStars(game.rating);
+            document.getElementById('modalRatingCount').textContent = `(${game.ratingCount} تقييم)`;
+            document.getElementById('modalDescription').textContent = game.description;
+            document.getElementById('modalPrice').textContent = game.price;
+            document.getElementById('modalButton').onclick = () => window.location.href = game.downloadUrl;
+            
+            // Update features
+            const featuresList = document.getElementById('modalFeatures');
+            featuresList.innerHTML = game.features.map(feature => `<li>${feature}</li>`).join('');
+            
+            // Update carousel
+            const carouselList = document.getElementById('modalCarouselList');
+            carouselList.innerHTML = game.images.map(image => `
+                <li class='splide__slide'>
+                    <div class='bg-gradient-to-br from-purple-400 to-pink-500 rounded-2xl h-64 flex items-center justify-center'>
+                        <span class='text-8xl'>${image}</span>
+                    </div>
+                </li>
+            `).join('');
+            
+            // Initialize carousel
+            if (window.modalCarousel) {
+                window.modalCarousel.destroy();
+            }
+            window.modalCarousel = new Splide('#productCarousel', {
+                type: 'loop',
+                perPage: 1,
+                autoplay: true,
+                interval: 3000
+            }).mount();
+            
+            // Show modal
+            document.getElementById('productModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            // Animate modal
+            anime({
+                targets: '.modal-content',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('productModal');
+            
+            anime({
+                targets: '.modal-content',
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInExpo',
+                complete: () => {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+
+        // Initialize modal functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('productModal');
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

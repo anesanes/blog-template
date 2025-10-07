@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:version='2' class='v2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+    <meta charset='UTF-8'>
+    <meta content='width=device-width, initial-scale=1.0' name='viewport'>
+    <title><data:blog.pageTitle/></title>
+    
+    <!-- Fonts -->
+    <link href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap' rel='stylesheet'>
+    
+    <!-- Tailwind CSS -->
+    <script src='https://cdn.tailwindcss.com'></script>
+    
+    <!-- Animation Libraries -->
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js'></script>
+    <link href='https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css' rel='stylesheet'>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js'></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #00d4ff;
+            --accent: #ff6b35;
+            --bg-light: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .display-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .particle-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .content-overlay {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .filter-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {transform: scale(0.8); opacity: 0;}
+            to {transform: scale(1); opacity: 1;}
+        }
+        
+        .rating-stars {
+            color: #ffc107;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 100;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        .ltr {
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body class='bg-gray-50'>
+    <!-- Navigation -->
+    <nav class='bg-white shadow-lg sticky top-0 z-50'>
+        <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+            <div class='flex justify-between items-center h-16'>
+                <div class='flex items-center'>
+                    <h1 class='text-2xl font-bold gradient-text display-font'>تطبيقاتي</h1>
+                </div>
+                
+                <div class='hidden md:block'>
+                    <div class='ml-10 flex items-baseline space-x-4'>
+                        <a class='text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors' href='#home'>الرئيسية</a>
+                        <a class='text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors' href='#apps'>التطبيقات</a>
+                        <a class='text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors' href='#games'>الألعاب</a>
+                        <a class='text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors' href='#about'>من نحن</a>
+                    </div>
+                </div>
+                
+                <div class='flex items-center space-x-4'>
+                    <div class='search-container'>
+                        <input class='bg-gray-100 border-0 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none' placeholder='بحث...' type='text' id='searchInput'>
+                        <div class='search-results hidden' id='searchResults'></div>
+                    </div>
+                    <button class='bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors'>
+                        تسجيل الدخول
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class='hero-bg text-white py-20' id='home'>
+        <div class='particle-bg' id='particleCanvas'></div>
+        <div class='content-overlay max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center'>
+            <h1 class='text-5xl md:text-7xl font-bold mb-6 display-font'>
+                <span class='gradient-text'>تطبيقات وألعاب</span>
+                <br>
+                <span class='arabic-text'>مميزة لك</span>
+            </h1>
+            <p class='text-xl md:text-2xl mb-8 text-gray-300 max-w-3xl mx-auto arabic-text'>
+                اكتشف أفضل التطبيقات والألعاب الم carefully selected for you. نوفر لك تجربة مميزة مع أفضل المحتوى الرقمي
+            </p>
+            <div class='flex flex-col sm:flex-row gap-4 justify-center'>
+                <button class='bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-full text-lg font-semibold hover:shadow-lg transform hover:scale-105 transition-all duration-300' onclick='scrollToSection("apps")'>
+                    تصفح التطبيقات
+                </button>
+                <button class='border-2 border-white text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-white hover:text-gray-900 transition-all duration-300' onclick='scrollToSection("games")'>
+                    اكتشف الألعاب
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Carousel -->
+    <section class='py-16 bg-white'>
+        <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+            <h2 class='text-3xl font-bold text-center mb-12 gradient-text display-font'>مميز هذا الأسبوع</h2>
+            <div class='splide' id='featuredCarousel'>
+                <div class='splide__track'>
+                    <ul class='splide__list'>
+                        <li class='splide__slide'>
+                            <div class='bg-gradient-to-br from-purple-400 to-pink-400 rounded-2xl p-8 text-white text-center'>
+                                <div class='w-24 h-24 mx-auto mb-4 bg-white rounded-2xl flex items-center justify-center'>
+                                    <span class='text-4xl'>📱</span>
+                                </div>
+                                <h3 class='text-2xl font-bold mb-2'>تطبيق المهام الذكي</h3>
+                                <p class='mb-4'>أفضل تطبيق لإدارة المهام اليومية</p>
+                                <div class='rating-stars mb-4'>★★★★★</div>
+                                <button class='bg-white text-purple-600 px-6 py-2 rounded-full font-semibold hover:bg-gray-100 transition-colors'>تحميل الآن</button>
+                            </div>
+                        </li>
+                        <li class='splide__slide'>
+                            <div class='bg-gradient-to-br from-green-400 to-blue-500 rounded-2xl p-8 text-white text-center'>
+                                <div class='w-24 h-24 mx-auto mb-4 bg-white rounded-2xl flex items-center justify-center'>
+                                    <span class='text-4xl'>🎮</span>
+                                </div>
+                                <h3 class='text-2xl font-bold mb-2'>لعبة المغامرات</h3>
+                                <p class='mb-4'>مغامرة مثيرة مليئة بالتحديات</p>
+                                <div class='rating-stars mb-4'>★★★★☆</div>
+                                <button class='bg-white text-green-600 px-6 py-2 rounded-full font-semibold hover:bg-gray-100 transition-colors'>لعب الآن</button>
+                            </div>
+                        </li>
+                        <li class='splide__slide'>
+                            <div class='bg-gradient-to-br from-orange-400 to-red-500 rounded-2xl p-8 text-white text-center'>
+                                <div class='w-24 h-24 mx-auto mb-4 bg-white rounded-2xl flex items-center justify-center'>
+                                    <span class='text-4xl'>📊</span>
+                                </div>
+                                <h3 class='text-2xl font-bold mb-2'>محلل البيانات</h3>
+                                <p class='mb-4'>أداة قوية لتحليل البيانات</p>
+                                <div class='rating-stars mb-4'>★★★★★</div>
+                                <button class='bg-white text-orange-600 px-6 py-2 rounded-full font-semibold hover:bg-gray-100 transition-colors'>تجربة مجانية</button>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class='py-8 bg-gray-100'>
+        <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+            <div class='flex flex-wrap justify-center gap-4 mb-8'>
+                <button class='filter-btn active px-6 py-3 rounded-full font-semibold' data-filter='all'>الكل</button>
+                <button class='filter-btn px-6 py-3 rounded-full font-semibold' data-filter='apps'>تطبيقات</button>
+                <button class='filter-btn px-6 py-3 rounded-full font-semibold' data-filter='games'>ألعاب</button>
+                <button class='filter-btn px-6 py-3 rounded-full font-semibold' data-filter='premium'>مميزة</button>
+                <button class='filter-btn px-6 py-3 rounded-full font-semibold' data-filter='free'>مجانية</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class='py-16 bg-white' id='apps'>
+        <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+            <div class='product-grid' id='productGrid'>
+                <!-- Product cards will be dynamically generated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Modal -->
+    <div class='modal' id='productModal'>
+        <div class='modal-content'>
+            <div class='relative'>
+                <button class='absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl z-10' onclick='closeModal()'>&times;</button>
+                <div class='p-8'>
+                    <div class='grid md:grid-cols-2 gap-8'>
+                        <div>
+                            <div class='splide' id='productCarousel'>
+                                <div class='splide__track'>
+                                    <ul class='splide__list' id='modalCarouselList'>
+                                        <!-- Carousel items will be dynamically added -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 class='text-3xl font-bold mb-4 gradient-text display-font' id='modalTitle'></h2>
+                            <div class='flex items-center mb-4'>
+                                <div class='rating-stars text-xl mr-2' id='modalRating'></div>
+                                <span class='text-gray-600' id='modalRatingCount'></span>
+                            </div>
+                            <p class='text-gray-700 mb-6 leading-relaxed' id='modalDescription'></p>
+                            <div class='mb-6'>
+                                <h3 class='font-semibold mb-2'>المميزات:</h3>
+                                <ul class='list-disc list-inside text-gray-600 space-y-1' id='modalFeatures'>
+                                    <!-- Features will be dynamically added -->
+                                </ul>
+                            </div>
+                            <div class='flex items-center justify-between'>
+                                <span class='text-3xl font-bold text-green-600' id='modalPrice'></span>
+                                <button class='bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transform hover:scale-105 transition-all duration-300' id='modalButton'>
+                                    تحميل الآن
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <section class='py-16 bg-gray-900 text-white'>
+        <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+            <h2 class='text-3xl font-bold text-center mb-12 gradient-text display-font'>إحصائيات الموقع</h2>
+            <div class='grid md:grid-cols-4 gap-8 text-center'>
+                <div class='stat-item'>
+                    <div class='text-4xl font-bold mb-2' id='statApps'>500+</div>
+                    <div class='text-gray-400'>تطبيق</div>
+                </div>
+                <div class='stat-item'>
+                    <div class='text-4xl font-bold mb-2' id='statGames'>300+</div>
+                    <div class='text-gray-400'>لعبة</div>
+                </div>
+                <div class='stat-item'>
+                    <div class='text-4xl font-bold mb-2' id='statUsers'>50K+</div>
+                    <div class='text-gray-400'>مستخدم</div>
+                </div>
+                <div class='stat-item'>
+                    <div class='text-4xl font-bold mb-2' id='statDownloads'>1M+</div>
+                    <div class='text-gray-400'>تحميل</div>
+                </div>
+            </div>
+            <div class='mt-12'>
+                <div class='bg-gray-800 rounded-2xl p-8'>
+                    <h3 class='text-xl font-bold mb-6 text-center'>توزيع التقييمات</h3>
+                    <div class='h-64' id='ratingChart'></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class='bg-gray-800 text-white py-12'>
+        <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+            <div class='grid md:grid-cols-4 gap-8'>
+                <div>
+                    <h3 class='text-xl font-bold mb-4 gradient-text display-font'>تطبيقاتي</h3>
+                    <p class='text-gray-400 mb-4'>وجهتك الأولى لأفضل التطبيقات والألعاب</p>
+                    <div class='flex space-x-4'>
+                        <a class='text-gray-400 hover:text-white transition-colors' href='#'>📘</a>
+                        <a class='text-gray-400 hover:text-white transition-colors' href='#'>🐦</a>
+                        <a class='text-gray-400 hover:text-white transition-colors' href='#'>📷</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class='font-semibold mb-4'>الأقسام</h4>
+                    <ul class='space-y-2 text-gray-400'>
+                        <li><a class='hover:text-white transition-colors' href='#'>تطبيقات productivity</a></li>
+                        <li><a class='hover:text-white transition-colors' href='#'>ألعاب المغامرات</a></li>
+                        <li><a class='hover:text-white transition-colors' href='#'>تطبيقات التعليم</a></li>
+                        <li><a class='hover:text-white transition-colors' href='#'>ألعاب الألغاز</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class='font-semibold mb-4'>روابط سريعة</h4>
+                    <ul class='space-y-2 text-gray-400'>
+                        <li><a class='hover:text-white transition-colors' href='#'>الشروط والأحكام</a></li>
+                        <li><a class='hover:text-white transition-colors' href='#'>سياسة الخصوصية</a></li>
+                        <li><a class='hover:text-white transition-colors' href='#'>اتصل بنا</a></li>
+                        <li><a class='hover:text-white transition-colors' href='#'>الأسئلة الشائعة</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class='font-semibold mb-4'>النشرة البريدية</h4>
+                    <p class='text-gray-400 mb-4'>اشترك لتحصل على آخر التحديثات</p>
+                    <div class='flex'>
+                        <input class='bg-gray-700 border-0 rounded-l-lg px-4 py-2 flex-1 focus:ring-2 focus:ring-blue-500 focus:outline-none' placeholder='بريدك الإلكتروني' type='email'>
+                        <button class='bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700 transition-colors'>اشترك</button>
+                    </div>
+                </div>
+            </div>
+            <div class='border-t border-gray-700 mt-8 pt-8 text-center text-gray-400'>
+                <p>&copy; 2024 تطبيقاتي. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src='main.js'></script>
+    
+    <!-- Blogger Widgets -->
+    <b:section class='navbar' id='navbar' maxwidgets='1' showaddelement='no'>
+        <b:widget id='BlogArchive1' locked='true' title='الأرشيف' type='BlogArchive'>
+            <b:includable id='main'>
+                <!-- Archive widget content -->
+            </b:includable>
+        </b:widget>
+    </b:section>
+    
+    <b:section class='main' id='main' showaddelement='yes'>
+        <b:widget id='Blog1' locked='true' title='المدونة' type='Blog'>
+            <b:includable id='main'>
+                <!-- Blog widget content -->
+            </b:includable>
+        </b:widget>
+    </b:section>
+    
+</body>
+</html>
